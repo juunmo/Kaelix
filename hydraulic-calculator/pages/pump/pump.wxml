@@ -1,0 +1,154 @@
+<!--pages/pump/pump.wxml-->
+<view class="container">
+  <!-- Tab 切换 -->
+  <view class="tab-bar">
+    <view 
+      class="tab-item {{currentTab === 'power' ? 'active' : ''}}" 
+      data-tab="power"
+      bindtap="onTabChange"
+    >功率计算</view>
+    <view 
+      class="tab-item {{currentTab === 'torque' ? 'active' : ''}}" 
+      data-tab="torque"
+      bindtap="onTabChange"
+    >扭矩计算</view>
+  </view>
+
+  <!-- 油泵电机功率计算 -->
+  <view class="card" wx:if="{{currentTab === 'power'}}">
+    <view class="card-title">
+      <text>⚡ 油泵电机功率计算</text>
+    </view>
+
+    <!-- 公式说明 -->
+    <view class="formula-box">
+      <view class="formula-text">P(kW) = (p × Q) / (60 × η)</view>
+      <view class="formula-legend">
+        <view class="formula-legend-title">其中：</view>
+        <view class="formula-legend-item">P - 电机功率 (kW)</view>
+        <view class="formula-legend-item">p - 压力 (MPa)</view>
+        <view class="formula-legend-item">Q - 流量 (L/min)</view>
+        <view class="formula-legend-item">η - 总效率 (默认0.85)</view>
+      </view>
+    </view>
+
+    <!-- 输入项 -->
+    <view class="input-group">
+      <view class="input-label">压力 (MPa)</view>
+      <input 
+        class="input-field" 
+        type="digit" 
+        placeholder="请输入压力值"
+        data-field="pressure"
+        value="{{powerForm.pressure}}"
+        bindinput="onPowerInput"
+      />
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">流量 (L/min)</view>
+      <input 
+        class="input-field" 
+        type="digit" 
+        placeholder="请输入流量值"
+        data-field="flow"
+        value="{{powerForm.flow}}"
+        bindinput="onPowerInput"
+      />
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">总效率 η</view>
+      <input 
+        class="input-field" 
+        type="digit" 
+        placeholder="默认 0.85"
+        data-field="efficiency"
+        value="{{powerForm.efficiency}}"
+        bindinput="onPowerInput"
+      />
+      <view class="hint-text">取值范围: 0 ~ 1</view>
+    </view>
+
+    <!-- 计算按钮 -->
+    <button class="btn-calculate" bindtap="calculatePower">计算</button>
+
+    <!-- 计算结果 -->
+    <view class="result-box" wx:if="{{powerResult}}">
+      <view class="result-title">计算结果</view>
+      <view class="result-item">
+        <text class="result-label">电机功率</text>
+        <text class="result-value result-value-large">{{powerResult.power}} kW</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 油泵输入扭矩计算 -->
+  <view class="card" wx:if="{{currentTab === 'torque'}}">
+    <view class="card-title">
+      <text>⚙️ 油泵输入扭矩计算</text>
+    </view>
+
+    <!-- 公式说明 -->
+    <view class="formula-box">
+      <view class="formula-text">M(Nm) = (V × ΔP) / (62.8 × ηm)</view>
+      <view class="formula-legend">
+        <view class="formula-legend-title">其中：</view>
+        <view class="formula-legend-item">M - 输入扭矩 (Nm)</view>
+        <view class="formula-legend-item">V - 排量 (cm³/r)</view>
+        <view class="formula-legend-item">ΔP - 进出油口压差 (bar)</view>
+        <view class="formula-legend-item">ηm - 机械效率 (通常取0.88~0.92)</view>
+      </view>
+    </view>
+
+    <!-- 输入项 -->
+    <view class="input-group">
+      <view class="input-label">排量 (cm³/r)</view>
+      <input 
+        class="input-field" 
+        type="digit" 
+        placeholder="请输入排量值"
+        data-field="displacement"
+        value="{{torqueForm.displacement}}"
+        bindinput="onTorqueInput"
+      />
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">压差 (bar)</view>
+      <input 
+        class="input-field" 
+        type="digit" 
+        placeholder="请输入压差值"
+        data-field="pressureDiff"
+        value="{{torqueForm.pressureDiff}}"
+        bindinput="onTorqueInput"
+      />
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">机械效率</view>
+      <input 
+        class="input-field" 
+        type="digit" 
+        placeholder="默认 0.9"
+        data-field="mechEfficiency"
+        value="{{torqueForm.mechEfficiency}}"
+        bindinput="onTorqueInput"
+      />
+      <view class="hint-text">取值范围: 0.88 ~ 0.92</view>
+    </view>
+
+    <!-- 计算按钮 -->
+    <button class="btn-calculate" bindtap="calculateTorque">计算</button>
+
+    <!-- 计算结果 -->
+    <view class="result-box" wx:if="{{torqueResult}}">
+      <view class="result-title">计算结果</view>
+      <view class="result-item">
+        <text class="result-label">输入扭矩</text>
+        <text class="result-value result-value-large">{{torqueResult.torque}} Nm</text>
+      </view>
+    </view>
+  </view>
+</view>

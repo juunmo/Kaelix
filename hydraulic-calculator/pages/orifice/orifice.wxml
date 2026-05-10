@@ -1,0 +1,161 @@
+<!--pages/orifice/orifice.wxml-->
+<view class="container">
+  <!-- Tab 切换 -->
+  <view class="tab-bar">
+    <view 
+      class="tab-item {{currentTab === 'long' ? 'active' : ''}}" 
+      data-tab="long"
+      bindtap="onTabChange"
+    >短孔计算</view>
+    <view 
+      class="tab-item {{currentTab === 'thin' ? 'active' : ''}}" 
+      data-tab="thin"
+      bindtap="onTabChange"
+    >薄壁小孔</view>
+  </view>
+
+  <!-- 短孔计算 -->
+  <view class="card" wx:if="{{currentTab === 'long'}}">
+    <view class="card-title">
+      <text>💧 (阻尼孔)短孔流量计算</text>
+    </view>
+    <view class="hint-text" style="margin-bottom: 20rpx;">孔长 l = (2~3)d</view>
+
+    <view class="formula-box">
+      <view class="formula-text">Q = Cq × A₀ × √(2Δp/ρ)</view>
+      <view class="formula-text">l = (2~3) × d</view>
+      <view class="formula-legend">
+        <view class="formula-legend-title">其中：</view>
+        <view class="formula-legend-item">Q - 小孔流量 (m³/s)</view>
+        <view class="formula-legend-item">Cq - 长孔及管嘴流量系数 (默认0.82)</view>
+        <view class="formula-legend-item">A₀ - 孔口面积 (m²)</view>
+        <view class="formula-legend-item">ρ - 流体密度 (kg/m³)</view>
+        <view class="formula-legend-item">Δp - 压差 (Pa)</view>
+        <view class="formula-legend-item">l - 孔长 (m)</view>
+        <view class="formula-legend-item">d - 孔径 (m)</view>
+      </view>
+    </view>
+
+    <view class="input-row">
+      <view class="input-group input-flex">
+        <view class="input-label">压差 Δp (MPa)</view>
+        <input class="input-field" type="digit" placeholder="压差" data-field="deltaP" value="{{longForm.deltaP}}" bindinput="onLongInput" />
+      </view>
+      <view class="input-group input-flex">
+        <view class="input-label">孔径 d (mm)</view>
+        <input class="input-field" type="digit" placeholder="孔径" data-field="diameter" value="{{longForm.diameter}}" bindinput="onLongInput" />
+      </view>
+    </view>
+
+    <view class="input-row">
+      <view class="input-group input-flex">
+        <view class="input-label">孔长 l (mm)</view>
+        <input class="input-field" type="digit" placeholder="约 2-3 × d" data-field="length" value="{{longForm.length}}" bindinput="onLongInput" />
+      </view>
+      <view class="input-group input-flex">
+        <view class="input-label">密度 ρ (kg/m³)</view>
+        <input class="input-field" type="digit" placeholder="默认850" data-field="density" value="{{longForm.density}}" bindinput="onLongInput" />
+      </view>
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">流量系数 Cq</view>
+      <input class="input-field" type="digit" placeholder="默认0.82" data-field="cq" value="{{longForm.cq}}" bindinput="onLongInput" />
+      <view class="hint-text">取值范围: 0.6 ~ 1</view>
+    </view>
+
+    <button class="btn-calculate" bindtap="calculateLongOrifice">计算</button>
+
+    <view class="result-box" wx:if="{{longResult}}">
+      <view class="result-title">计算结果</view>
+      <view class="result-item">
+        <text class="result-label">孔口面积 A₀</text>
+        <text class="result-value">{{longResult.area}} m²</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">流量 Q</text>
+        <text class="result-value">{{longResult.flow}} m³/s</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">换算流量</text>
+        <text class="result-value result-value-large">{{longResult.flowLMin}} L/min</text>
+      </view>
+      <view class="result-item" wx:if="{{longResult.ratioInfo.text}}">
+        <text class="result-label">l/d 评估</text>
+        <text class="result-value {{longResult.ratioInfo.status}}">{{longResult.ratioInfo.text}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 薄壁小孔计算 -->
+  <view class="card" wx:if="{{currentTab === 'thin'}}">
+    <view class="card-title">
+      <text>💧 薄壁节流小孔计算</text>
+    </view>
+    <view class="hint-text" style="margin-bottom: 20rpx;">薄壁条件：l/d ≤ 0.5</view>
+
+    <view class="formula-box">
+      <view class="formula-text">Q = Cd × A₀ × √(2Δp/ρ)</view>
+      <view class="formula-text">l/d ≤ 0.5</view>
+      <view class="formula-legend">
+        <view class="formula-legend-title">其中：</view>
+        <view class="formula-legend-item">Q - 小孔流量 (m³/s)</view>
+        <view class="formula-legend-item">Cd - 薄壁小孔流量系数 (默认0.61)</view>
+        <view class="formula-legend-item">A₀ - 孔口面积 (m²)</view>
+        <view class="formula-legend-item">ρ - 流体密度 (kg/m³)</view>
+        <view class="formula-legend-item">Δp - 压差 (Pa)</view>
+        <view class="formula-legend-item">l/d - 薄壁条件判据 (≤ 0.5)</view>
+      </view>
+    </view>
+
+    <view class="input-row">
+      <view class="input-group input-flex">
+        <view class="input-label">压差 Δp (MPa)</view>
+        <input class="input-field" type="digit" placeholder="压差" data-field="deltaP" value="{{thinForm.deltaP}}" bindinput="onThinInput" />
+      </view>
+      <view class="input-group input-flex">
+        <view class="input-label">孔径 d (mm)</view>
+        <input class="input-field" type="digit" placeholder="孔径" data-field="diameter" value="{{thinForm.diameter}}" bindinput="onThinInput" />
+      </view>
+    </view>
+
+    <view class="input-row">
+      <view class="input-group input-flex">
+        <view class="input-label">孔长 l (mm)</view>
+        <input class="input-field" type="digit" placeholder="用于判断 l/d" data-field="length" value="{{thinForm.length}}" bindinput="onThinInput" />
+      </view>
+      <view class="input-group input-flex">
+        <view class="input-label">密度 ρ (kg/m³)</view>
+        <input class="input-field" type="digit" placeholder="默认850" data-field="density" value="{{thinForm.density}}" bindinput="onThinInput" />
+      </view>
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">流量系数 Cd</view>
+      <input class="input-field" type="digit" placeholder="默认0.61" data-field="cd" value="{{thinForm.cd}}" bindinput="onThinInput" />
+      <view class="hint-text">常用锐边薄壁孔：约 0.60~0.61</view>
+    </view>
+
+    <button class="btn-calculate" bindtap="calculateThinOrifice">计算</button>
+
+    <view class="result-box" wx:if="{{thinResult}}">
+      <view class="result-title">计算结果</view>
+      <view class="result-item">
+        <text class="result-label">孔口面积 A₀</text>
+        <text class="result-value">{{thinResult.area}} m²</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">流量 Q</text>
+        <text class="result-value">{{thinResult.flow}} m³/s</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">换算流量</text>
+        <text class="result-value result-value-large">{{thinResult.flowLMin}} L/min</text>
+      </view>
+      <view class="result-item" wx:if="{{thinResult.ratioInfo.text}}">
+        <text class="result-label">薄壁条件</text>
+        <text class="result-value {{thinResult.ratioInfo.status}}">{{thinResult.ratioInfo.text}}</text>
+      </view>
+    </view>
+  </view>
+</view>

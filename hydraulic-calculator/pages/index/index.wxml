@@ -1,0 +1,35 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <!-- 头部 -->
+  <view class="header">
+    <view class="header-icon">🔧</view>
+    <view class="header-title">液压计算器</view>
+    <view class="header-subtitle">专业液压系统设计工具</view>
+  </view>
+
+  <!-- 功能模块 -->
+  <view class="module-grid">
+    <view 
+      class="module-card" 
+      wx:for="{{modules}}" 
+      wx:key="id"
+      data-url="{{item.url}}"
+      bindtap="onNavigate"
+    >
+      <view class="module-icon" style="background-color: {{item.color}};">
+        <text>{{item.icon}}</text>
+      </view>
+      <view class="module-content">
+        <view class="module-title">{{item.title}}</view>
+        <view class="module-desc">{{item.desc}}</view>
+      </view>
+      <view class="module-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 底部说明 -->
+  <view class="footer">
+    <view class="footer-text">版本 1.0.0 By Kaimeng</view>
+    <view class="footer-text">适用于液压系统设计工程师</view>
+  </view>
+</view>

@@ -1,0 +1,17 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/pump/pump",
+    "pages/cylinder/cylinder",
+    "pages/pipe/pipe",
+    "pages/orifice/orifice"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#0d6efd",
+    "navigationBarTitleText": "液压计算器",
+    "navigationBarTextStyle": "white"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
