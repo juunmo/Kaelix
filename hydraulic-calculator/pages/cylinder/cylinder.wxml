@@ -1,0 +1,247 @@
+<!--pages/cylinder/cylinder.wxml-->
+<view class="container">
+  <!-- Tab 切换 -->
+  <scroll-view class="tab-bar" scroll-x enable-flex>
+    <view 
+      class="tab-item {{currentTab === item.key ? 'active' : ''}}" 
+      wx:for="{{tabs}}" 
+      wx:key="key"
+      data-tab="{{item.key}}"
+      bindtap="onTabChange"
+    >{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 流量计算 -->
+  <view class="card" wx:if="{{currentTab === 'flow'}}">
+    <view class="card-title">
+      <text>💧 油缸流量计算</text>
+    </view>
+
+    <view class="formula-box">
+      <view class="formula-text">Q伸出 = (π × D² × v × 60) / 4000</view>
+      <view class="formula-text">Q缩回 = [π × (D² - d²) × v × 60] / 4000</view>
+      <view class="formula-legend">
+        <view class="formula-legend-title">其中：</view>
+        <view class="formula-legend-item">Q - 流量 (L/min)</view>
+        <view class="formula-legend-item">D - 油缸内径 (mm)</view>
+        <view class="formula-legend-item">d - 活塞杆直径 (mm)</view>
+        <view class="formula-legend-item">v - 运动速度 (mm/s)</view>
+      </view>
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">油缸内径 (mm)</view>
+      <input class="input-field" type="digit" placeholder="请输入油缸内径" data-field="innerDiameter" value="{{flowForm.innerDiameter}}" bindinput="onFlowInput" />
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">活塞杆直径 (mm)</view>
+      <input class="input-field" type="digit" placeholder="请输入活塞杆直径" data-field="rodDiameter" value="{{flowForm.rodDiameter}}" bindinput="onFlowInput" />
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">运动速度 (mm/s)</view>
+      <input class="input-field" type="digit" placeholder="请输入运动速度" data-field="speed" value="{{flowForm.speed}}" bindinput="onFlowInput" />
+    </view>
+
+    <button class="btn-calculate" bindtap="calculateFlow">计算</button>
+
+    <view class="result-box" wx:if="{{flowResult}}">
+      <view class="result-title">计算结果</view>
+      <view class="result-item">
+        <text class="result-label">伸出所需流量</text>
+        <text class="result-value result-value-large">{{flowResult.extendFlow}} L/min</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">缩回所需流量</text>
+        <text class="result-value result-value-large">{{flowResult.retractFlow}} L/min</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 推拉力计算 -->
+  <view class="card" wx:if="{{currentTab === 'force'}}">
+    <view class="card-title">
+      <text>💪 油缸推拉力计算</text>
+    </view>
+
+    <view class="formula-box">
+      <view class="formula-text">F推 = (π × D² × P) / 4</view>
+      <view class="formula-text">F拉 = [π × (D² - d²) × P] / 4</view>
+      <view class="formula-legend">
+        <view class="formula-legend-title">其中：</view>
+        <view class="formula-legend-item">F - 推力/拉力 (N)</view>
+        <view class="formula-legend-item">D - 缸径 (mm)</view>
+        <view class="formula-legend-item">d - 活塞杆直径 (mm)</view>
+        <view class="formula-legend-item">P - 工作压力 (MPa)</view>
+      </view>
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">工作压力 (MPa)</view>
+      <input class="input-field" type="digit" placeholder="请输入工作压力" data-field="pressure" value="{{forceForm.pressure}}" bindinput="onForceInput" />
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">缸径 (mm)</view>
+      <input class="input-field" type="digit" placeholder="请输入缸径" data-field="cylinderDiameter" value="{{forceForm.cylinderDiameter}}" bindinput="onForceInput" />
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">活塞杆直径 (mm)</view>
+      <input class="input-field" type="digit" placeholder="请输入活塞杆直径" data-field="rodDiameter" value="{{forceForm.rodDiameter}}" bindinput="onForceInput" />
+    </view>
+
+    <button class="btn-calculate" bindtap="calculateForce">计算</button>
+
+    <view class="result-box" wx:if="{{forceResult}}">
+      <view class="result-title">油缸推力</view>
+      <view class="result-item">
+        <text class="result-label">主要结果</text>
+        <text class="result-value result-value-large">{{forceResult.pushKN}} kN</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">牛顿</text>
+        <text class="result-value">{{forceResult.pushN}} N</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">吨</text>
+        <text class="result-value">{{forceResult.pushTon}} t</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">千克</text>
+        <text class="result-value">{{forceResult.pushKg}} kg</text>
+      </view>
+
+      <view class="divider"></view>
+
+      <view class="result-title">油缸拉力</view>
+      <view class="result-item">
+        <text class="result-label">主要结果</text>
+        <text class="result-value result-value-large">{{forceResult.pullKN}} kN</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">牛顿</text>
+        <text class="result-value">{{forceResult.pullN}} N</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">吨</text>
+        <text class="result-value">{{forceResult.pullTon}} t</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">千克</text>
+        <text class="result-value">{{forceResult.pullKg}} kg</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 运动时间计算 -->
+  <view class="card" wx:if="{{currentTab === 'time'}}">
+    <view class="card-title">
+      <text>⏱️ 油缸运动时间计算</text>
+    </view>
+
+    <view class="formula-box">
+      <view class="formula-text">A伸出 = π × D² / 4</view>
+      <view class="formula-text">A缩回 = π × (D² - d²) / 4</view>
+      <view class="formula-text">v = Q / A, t = L / v</view>
+      <view class="formula-legend">
+        <view class="formula-legend-title">其中：</view>
+        <view class="formula-legend-item">A - 有效面积 (cm²)</view>
+        <view class="formula-legend-item">D - 油缸内径 (mm)</view>
+        <view class="formula-legend-item">d - 活塞杆直径 (mm)</view>
+        <view class="formula-legend-item">Q - 流量 (L/min)</view>
+        <view class="formula-legend-item">L - 行程长度 (mm)</view>
+      </view>
+    </view>
+
+    <view class="input-row">
+      <view class="input-group input-flex">
+        <view class="input-label">油缸内径 (mm)</view>
+        <input class="input-field" type="digit" placeholder="缸径" data-field="cylinderDiameter" value="{{timeForm.cylinderDiameter}}" bindinput="onTimeInput" />
+      </view>
+      <view class="input-group input-flex">
+        <view class="input-label">活塞杆直径 (mm)</view>
+        <input class="input-field" type="digit" placeholder="杆径" data-field="rodDiameter" value="{{timeForm.rodDiameter}}" bindinput="onTimeInput" />
+      </view>
+    </view>
+
+    <view class="input-row">
+      <view class="input-group input-flex">
+        <view class="input-label">行程长度 (mm)</view>
+        <input class="input-field" type="digit" placeholder="行程" data-field="strokeLength" value="{{timeForm.strokeLength}}" bindinput="onTimeInput" />
+      </view>
+      <view class="input-group input-flex">
+        <view class="input-label">流量 (L/min)</view>
+        <input class="input-field" type="digit" placeholder="流量" data-field="flowRate" value="{{timeForm.flowRate}}" bindinput="onTimeInput" />
+      </view>
+    </view>
+
+    <button class="btn-calculate" bindtap="calculateTime">计算</button>
+
+    <view class="result-box" wx:if="{{timeResult}}">
+      <view class="result-title">计算结果</view>
+      <view class="result-item">
+        <text class="result-label">伸出时间</text>
+        <text class="result-value result-value-large">{{timeResult.extendTime}}</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">缩回时间</text>
+        <text class="result-value result-value-large">{{timeResult.retractTime}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 缸径计算 -->
+  <view class="card" wx:if="{{currentTab === 'diameter'}}">
+    <view class="card-title">
+      <text>📏 油缸缸径计算</text>
+    </view>
+
+    <view class="formula-box">
+      <view class="formula-text">D(mm) = √(4F / (π × P))</view>
+      <view class="formula-legend">
+        <view class="formula-legend-title">其中：</view>
+        <view class="formula-legend-item">D - 所需缸径 (mm)</view>
+        <view class="formula-legend-item">F - 负载 (N)</view>
+        <view class="formula-legend-item">P - 系统压力 (MPa)</view>
+      </view>
+    </view>
+
+    <view class="input-row">
+      <view class="input-group" style="flex: 2;">
+        <view class="input-label">负载</view>
+        <input class="input-field" type="digit" placeholder="请输入负载" data-field="loadForce" value="{{diameterForm.loadForce}}" bindinput="onDiameterInput" />
+      </view>
+      <view class="input-group" style="flex: 1; margin-left: 16rpx;">
+        <view class="input-label">单位</view>
+        <picker mode="selector" range="{{loadUnitOptions}}" value="{{loadUnitIndex}}" bindchange="onUnitChange">
+          <view class="picker-field">{{loadUnitOptions[loadUnitIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">系统压力 (MPa)</view>
+      <input class="input-field" type="digit" placeholder="请输入系统压力" data-field="systemPressure" value="{{diameterForm.systemPressure}}" bindinput="onDiameterInput" />
+    </view>
+
+    <button class="btn-calculate" bindtap="calculateDiameter">计算</button>
+
+    <view class="result-box" wx:if="{{diameterResult}}">
+      <view class="result-title">计算结果</view>
+      <view class="result-item">
+        <text class="result-label">理论缸径</text>
+        <text class="result-value">{{diameterResult.diameter}} mm</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">推荐缸径 (安全系数1.2)</text>
+        <text class="result-value">{{diameterResult.recommended}} mm</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">最接近的标准缸径</text>
+        <text class="result-value result-value-large">{{diameterResult.standard}} mm</text>
+      </view>
+    </view>
+  </view>
+</view>

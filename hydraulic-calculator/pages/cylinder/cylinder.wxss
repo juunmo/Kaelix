@@ -1,0 +1,39 @@
+/* pages/cylinder/cylinder.wxss */
+
+.tab-bar {
+  display: flex;
+  background-color: #fff;
+  border-bottom: 2rpx solid #e9ecef;
+  white-space: nowrap;
+}
+
+.tab-item {
+  display: inline-block;
+  padding: 28rpx 32rpx;
+  font-size: 28rpx;
+  color: #666;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tab-item.active {
+  color: #198754;
+  font-weight: 600;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60rpx;
+  height: 6rpx;
+  background-color: #198754;
+  border-radius: 3rpx;
+}
+
+.input-row {
+  display: flex;
+  gap: 16rpx;
+}
